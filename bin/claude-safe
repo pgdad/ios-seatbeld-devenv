@@ -1,0 +1,4 @@
+#!/bin/zsh
+# Claude Code inside the seatfence sandbox, with the settings rendered from the policy.
+# Every argument goes to Claude Code. Run it from a project folder of the policy.
+exec "${0:A:h}/seatfence" claude "$@"

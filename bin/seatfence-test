@@ -1,0 +1,4 @@
+#!/bin/zsh
+# Builds a scheme inside the sandbox, then runs its tests in the iOS Simulator, which is
+# outside the sandbox. Usage: seatfence-test <scheme> [<simulator name>]
+exec "${0:A:h}/seatfence" test "$@"

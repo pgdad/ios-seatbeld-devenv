@@ -1,0 +1,37 @@
+# Production example: Bedrock only, through the company's identity proxy. Host names are
+# placeholders. A production policy must be signed (tools/sign-policy.sh).
+apiVersion: seatfence/v1
+kind: Policy
+metadata:
+  name: company-example
+  environment: production
+identityProxy:
+  url: http://idproxy.example-company.com:8080
+  auth: { type: kerberos }     # the gateway then needs --upstream-auth-helper
+egress:
+  viaProxy:
+    - host: bedrock-runtime.us-east-1.amazonaws.com
+    - host: github.example-company.com
+    - host: artifactory.example-company.com
+  direct:
+    - host: ocsp.apple.com
+      ports: [80, 443]
+      reason: Apple certificate revocation checks
+      approvedBy: SEC-1234
+      expires: "2027-06-30"
+filesystem:
+  projectRoots:
+    - ~/work
+  rules:
+    - { path: ~/work/payments-ios/Config/Secrets.xcconfig, kind: file, access: none }
+    - { path: ~/work/payments-ios/Config/Signing.xcconfig, kind: file, access: ro }
+    - { path: ~/dev/api-specs, kind: dir, access: ro }
+agents:
+  claude:
+    provider: bedrock
+    model: us.anthropic.example-inference-profile
+    denyTools: [WebFetch, WebSearch]
+testRunner:
+  simulator: true
+audit:
+  otlpEndpoint: https://otel.example-company.com

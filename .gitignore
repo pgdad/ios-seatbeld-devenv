@@ -1,0 +1,5 @@
+# build output
+/build/
+# local secrets, never commit
+claude-token
+*.pem

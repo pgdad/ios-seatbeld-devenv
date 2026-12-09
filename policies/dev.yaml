@@ -1,0 +1,24 @@
+# Development policy: Claude subscription, no identity proxy. This is the policy
+# install.sh puts in ~/.config/seatfence when there is none. Paths with ~ are in your
+# real home folder; the sandbox has its own home in ~/.seatfence/home.
+apiVersion: seatfence/v1
+kind: Policy
+metadata:
+  name: dev
+  environment: development
+egress:
+  viaProxy:              # reached on port 443 only
+    - host: api.anthropic.com
+    - host: claude.ai
+    - host: platform.claude.com
+filesystem:
+  projectRoots:          # the launchers start only in these folders or below them
+    - ~/work
+  rules: []              # for example: { path: ~/work/app/Config/Secrets.xcconfig, kind: file, access: none }
+agents:
+  claude:
+    provider: subscription
+    minimumVersion: 2.1.337
+    denyTools: [WebFetch, WebSearch]
+testRunner:
+  simulator: true

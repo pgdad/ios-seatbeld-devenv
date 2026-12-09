@@ -1,0 +1,29 @@
+name: checks
+on:
+  push:
+    branches: [master]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Lint, build and unit tests
+        run: |
+          test -z "$(gofmt -l cmd internal)"
+          go vet ./...
+          for f in install.sh uninstall.sh tests/integration.sh bin/claude-safe bin/seatfence-sim bin/seatfence-test; do zsh -n "$f"; done
+          go build -o build/seatfence ./cmd/seatfence
+          go test -race -count=1 ./...
+          ./build/seatfence policy validate --policy policies/dev.yaml
+      # The profile's list of system services was found on macOS 27; the runner may be
+      # older or newer, so the SwiftPM build is left out here.
+      - name: The real sandbox and gateway
+        env:
+          SEATFENCE_TEST_QUICK: "1"
+        run: zsh tests/integration.sh
