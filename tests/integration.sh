@@ -157,7 +157,8 @@ expect 0 "the guard passes inside" inside "$SF guard"
 print "== install"
 expect 0 "installs for one developer" /usr/bin/env SEATFENCE_CONFIG=$T/iconfig $ROOT/install.sh --prefix $T/bin --policy $T/config/policy.yaml
 expect 0 "the installed launcher works" /bin/zsh -c "cd $T/work/app && SEATFENCE_CONFIG=$T/iconfig $T/bin/seatfence run -- /usr/bin/true"
-expect 0 "the installed claude-safe finds seatfence" /bin/zsh -c "cd $T && $T/bin/claude-safe 2>&1 | /usr/bin/grep -q 'project folder'"
+# it must get as far as seatfence's own refusal: no project folder here, or no Claude Code on this Mac
+expect 0 "the installed claude-safe finds seatfence" /bin/zsh -c "cd $T && $T/bin/claude-safe 2>&1 | /usr/bin/grep -Eq 'seatfence: (run this from inside a project folder|cannot find claude)'"
 expect 2 "a system install needs a signed policy" $ROOT/install.sh --system --root $T/root --policy $T/config/policy.yaml
 expect 3 "a system install refuses a changed policy" $ROOT/install.sh --system --root $T/root --policy $T/signed/policy.yaml
 $SF policy sign $T/key.pem test-key $T/signed/policy.yaml
